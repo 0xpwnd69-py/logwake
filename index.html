@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two Android log captures directly in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Logwake · Android log comparison</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to comparison</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">≋</span> Logwake</div>
+      <a href="https://github.com/0xpwnd69-py/logwake">Source ↗</a>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Compare Android logs</h1>
+      <p>Find new errors, recurring failures, and signals that disappeared between two runs.</p>
+    </section>
+    <form class="panel capture" id="capture">
+      <div class="capture-heading">
+        <div><h2>Captures</h2><p>Logcat text files up to 5 MiB each. Files stay in this tab.</p></div>
+        <button type="button" id="demo" class="secondary">Load sample</button>
+      </div>
+      <div class="pair">
+        <label class="file-option"><span class="label"><i class="dot baseline-dot"></i>Baseline</span>
+          <span class="sub">Known-good run</span><input id="baseline" type="file" accept=".log,.txt,text/plain">
+        </label>
+        <label class="file-option"><span class="label"><i class="dot candidate-dot"></i>Candidate</span>
+          <span class="sub">Run under review</span><input id="candidate" type="file" accept=".log,.txt,text/plain">
+        </label>
+      </div>
+      <div class="controls">
+        <label><span class="label">Start at message <span class="optional">optional</span></span>
+          <input type="text" id="anchor" maxlength="160" placeholder="e.g. scenario_start">
+        </label>
+        <label><span class="label">Window in seconds <span class="optional">optional</span></span>
+          <input type="number" id="seconds" min="0.001" step="any" placeholder="All">
+        </label>
+        <button id="compare" type="submit" disabled>Compare captures</button>
+      </div>
+      <p class="status" role="status" id="status"></p>
+    </form>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="section-heading">
+        <div><h2 id="results-title">Comparison</h2><p id="scope"></p></div>
+        <button id="export" class="secondary" type="button">Export counts</button>
+      </div>
+      <dl class="metrics">
+        <div><dt>Error regressions</dt><dd id="regressions"></dd><small>New or more frequent error groups</small></div>
+        <div><dt>Resolved signals</dt><dd id="resolved"></dd><small>Groups absent from the candidate</small></div>
+        <div><dt>Events compared</dt><dd id="events"></dd><small id="event-breakdown"></small></div>
+      </dl>
+      <figure class="panel timeline">
+        <figcaption><div><h3>Warning and error timeline</h3><p id="timeline-summary"></p></div>
+          <div class="legend"><span><i class="dot baseline-dot"></i>Baseline</span><span><i class="dot candidate-dot"></i>Candidate</span></div>
+        </figcaption>
+        <div class="chart" id="chart" aria-hidden="true"></div>
+        <div class="axis" aria-hidden="true"><span>0 s</span><span id="axis-end"></span></div>
+      </figure>
+      <section class="panel signals" aria-labelledby="signals-title">
+        <div class="signal-heading">
+          <h3 id="signals-title">Event groups</h3>
+          <div class="filters">
+            <label><span class="sr-only">Filter by tag or message</span><input type="search" id="search" placeholder="Filter tag or message"></label>
+            <label><span class="sr-only">Change type</span><select id="change">
+              <option value="changed">Changed</option><option value="regression">Regressions</option>
+              <option value="resolved">Resolved</option><option value="all">All groups</option>
+            </select></label>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Event groups table">
+          <table>
+            <thead><tr><th scope="col">Signal</th><th scope="col">Severity</th><th scope="col">Baseline</th><th scope="col">Candidate</th><th scope="col">Change</th></tr></thead>
+            <tbody id="signals-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination"><span id="page-info" role="status"></span>
+          <div><button type="button" class="secondary" id="previous">Previous</button><button type="button" class="secondary" id="next">Next</button></div>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

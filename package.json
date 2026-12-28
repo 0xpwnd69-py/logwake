@@ -1,0 +1,14 @@
+{
+  "name": "logwake",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline regression comparison for Android log captures.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "compare": "node cli.mjs",
+    "demo": "node cli.mjs --demo --anchor scenario_start"
+  },
+  "license": "MIT"
+}
