@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MAX_CAPTURE_BYTES, compareCaptures, makeReport, parseCapture } from '../core.mjs';
+import { MAX_CAPTURE_BYTES, compareCaptures, decodeCapture, makeReport, parseCapture } from '../core.mjs';
 import { demo } from '../sample.mjs';
 
 const line = (when, level, tag, message) => `11-18 09:14:${when}.000  2261  2267 ${level} ${tag}: ${message}`;
@@ -28,6 +28,13 @@ test('rejects captures with no usable events, binary text, or excessive size', (
   assert.throws(() => parseCapture('unrelated text', 'Baseline'), /Baseline has no supported/);
   assert.throws(() => parseCapture('bad\0input'), /must be a text capture/);
   assert.throws(() => parseCapture('x'.repeat(MAX_CAPTURE_BYTES + 1)), /at most 5 MiB/);
+});
+
+test('decodes Windows UTF-16 captures and rejects malformed byte sequences', () => {
+  const littleEndian = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(demo[0], 'utf16le')]);
+  assert.equal(decodeCapture(littleEndian), demo[0]);
+  assert.equal(decodeCapture(Buffer.from(littleEndian).swap16()), demo[0]);
+  assert.throws(() => decodeCapture(Uint8Array.of(0xc3, 0x28), 'Candidate'), /Candidate is not valid/);
 });
 
 test('combines ephemeral IDs and compares group counts deterministically', () => {

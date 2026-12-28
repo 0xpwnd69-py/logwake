@@ -10,6 +10,17 @@ const time = /^([VDIWEFA])\/([^(:]{1,128})\(\s*(\d+)\s*\): ?(.*)$/;
 
 export class CaptureError extends Error {}
 
+export function decodeCapture(bytes, label = 'Capture') {
+  if (bytes.byteLength > MAX_CAPTURE_BYTES) throw new CaptureError(`${label} exceeds 5 MiB.`);
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
+    : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8';
+  try {
+    return new TextDecoder(encoding, { fatal: true }).decode(bytes);
+  } catch {
+    throw new CaptureError(`${label} is not valid UTF-8 or BOM-marked UTF-16 text.`);
+  }
+}
+
 function timestamp(parts, latest) {
   const [, month, day, hour, minute, second, fraction] = parts;
   const ms = Date.UTC(2000, +month - 1, +day, +hour, +minute, +second, +fraction.slice(0, 3));

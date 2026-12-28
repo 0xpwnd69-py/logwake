@@ -1,11 +1,11 @@
-import { compareCaptures, MAX_CAPTURE_BYTES, parseCapture } from './core.mjs';
+import { compareCaptures, decodeCapture, MAX_CAPTURE_BYTES, parseCapture } from './core.mjs';
 import { demo } from './sample.mjs';
 
 async function openCapture(file, label) {
   if (!file || file.size > MAX_CAPTURE_BYTES) {
     throw new Error(`${label} needs a log file no larger than 5 MiB.`);
   }
-  return file.text();
+  return decodeCapture(new Uint8Array(await file.arrayBuffer()), label);
 }
 
 self.addEventListener('message', async ({ data }) => {

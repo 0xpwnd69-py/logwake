@@ -140,7 +140,14 @@ function compare(sample) {
   byId('results').hidden = true;
   results = null;
   setStatus('Comparing captures…');
-  const current = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+  let current;
+  try {
+    current = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+  } catch {
+    worker = undefined;
+    setStatus('The comparison worker could not start. Open Logwake through a web server.', true);
+    return;
+  }
   worker = current;
   function finish(callback) {
     if (worker !== current) return;
