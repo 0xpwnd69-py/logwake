@@ -8,7 +8,6 @@ const number = new Intl.NumberFormat();
 let results = null;
 let page = 0;
 let worker;
-let seededAnchor = false;
 
 function element(tag, label, className) {
   const node = document.createElement(tag);
@@ -134,9 +133,12 @@ function setStatus(message, error = false) {
 
 function compare(sample) {
   worker?.terminate();
-  const anchor = byId('anchor').value.trim();
-  const windowMs = byId('seconds').value === '' ? Infinity : byId('seconds').valueAsNumber * 1000;
-  const options = { anchor, windowMs };
+  const options = sample
+    ? { anchor: 'scenario_start', windowMs: Infinity }
+    : {
+        anchor: byId('anchor').value.trim(),
+        windowMs: byId('seconds').value === '' ? Infinity : byId('seconds').valueAsNumber * 1000,
+      };
   byId('results').hidden = true;
   results = null;
   setStatus('Comparing captures…');
@@ -163,16 +165,9 @@ function compare(sample) {
   current.postMessage({
     sample,
     options,
-    baseline: byId('baseline').files[0],
-    candidate: byId('candidate').files[0],
+    baseline: sample ? undefined : byId('baseline').files[0],
+    candidate: sample ? undefined : byId('candidate').files[0],
   });
-}
-
-function loadDemo() {
-  byId('anchor').value = 'scenario_start';
-  byId('seconds').value = '';
-  seededAnchor = true;
-  compare(true);
 }
 
 function saveReport() {
@@ -193,17 +188,14 @@ byId('capture').addEventListener('submit', event => {
 });
 for (const id of ['baseline', 'candidate']) {
   byId(id).addEventListener('change', () => {
-    if (seededAnchor) byId('anchor').value = '';
-    seededAnchor = false;
     byId('compare').disabled = !(byId('baseline').files.length && byId('candidate').files.length);
   });
 }
-byId('anchor').addEventListener('input', () => { seededAnchor = false; });
-byId('demo').addEventListener('click', loadDemo);
+byId('demo').addEventListener('click', () => compare(true));
 byId('export').addEventListener('click', saveReport);
 for (const id of ['search', 'change']) {
   byId(id).addEventListener('input', () => { page = 0; renderRows(); });
 }
 byId('previous').addEventListener('click', () => { page--; renderRows(); });
 byId('next').addEventListener('click', () => { page++; renderRows(); });
-loadDemo();
+compare(true);
