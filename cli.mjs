@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { open } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { CaptureError, MAX_CAPTURE_BYTES, compareCaptures, makeReport, parseCapture } from './core.mjs';
+import { CaptureError, MAX_CAPTURE_BYTES, compareCaptures, decodeCapture, makeReport, parseCapture } from './core.mjs';
 import { demo } from './sample.mjs';
 
 const usage = `Usage: node cli.mjs [--anchor TEXT] [--seconds N] [--strict] [--fail-on-errors] BASELINE CANDIDATE
@@ -25,7 +25,7 @@ async function readCapture(path) {
       size += bytesRead;
     }
     if (size !== info.size) throw new CaptureError('A capture changed size while it was read. Retry with a stable file.');
-    return buffer.toString('utf8', 0, size);
+    return decodeCapture(buffer.subarray(0, size));
   } finally {
     await file.close();
   }

@@ -33,7 +33,7 @@ node cli.mjs --anchor scenario_start --seconds 30 --strict --fail-on-errors base
 | `1` | A new or increased error, fatal, or assert group was found with `--fail-on-errors`. |
 | `2` | Input or arguments were invalid, or `--strict` found unsupported lines. |
 
-The browser and CLI accept the Logcat `threadtime` and `time` formats. Each capture is limited to 5 MiB and 40,000 parsed events. Unsupported lines are counted. Inspect the counts before trusting a partial comparison. For a regression gate, use `--strict` so unsupported lines cause a failed run.
+The browser and CLI accept Logcat `threadtime` and `time` in UTF-8 or BOM-marked UTF-16, including captures written by Windows PowerShell. Each capture is limited to 5 MiB and 40,000 parsed events. Unsupported lines are counted. Inspect the counts before trusting a partial comparison. For a regression gate, use `--strict` so unsupported lines cause a failed run.
 
 ## What the comparison means
 
